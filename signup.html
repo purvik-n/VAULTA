@@ -1,0 +1,218 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.tailwindcss.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self';">
+    <title>Sign Up â€” Vaulta</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            DEFAULT: '#0A0F2C',
+                            dark: '#060B1A',
+                        },
+                        electric: '#2563EB',
+                        gold: '#F59E0B',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Space Grotesk', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" href="assets/images/icon.svg" type="image/svg+xml">
+</head>
+
+<body class="bg-navy-dark min-h-screen flex items-center justify-center p-6 relative overflow-hidden">
+    <!-- Background Glows -->
+    <div
+        class="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-electric/10 rounded-full blur-[120px] pointer-events-none">
+    </div>
+    <div
+        class="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] bg-gold/5 rounded-full blur-[120px] pointer-events-none">
+    </div>
+
+    <div class="w-full max-w-lg relative z-10" data-animate>
+        <div class="glass-card p-8 md:p-10 rounded-3xl border border-white/10 glow-blue">
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-8">
+                <a href="index.html">
+                    <img src="assets/images/logo.svg" alt="Vaulta" class="h-8 w-auto">
+                </a>
+                <div class="text-right">
+                    <p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Step 1 of 2</p>
+                    <div class="flex gap-1 justify-end">
+                        <div class="w-8 h-1 bg-electric rounded-full"></div>
+                        <div class="w-8 h-1 bg-white/10 rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+
+            <h1 class="text-2xl font-heading font-bold text-white mb-2">Create Account</h1>
+            <p class="text-gray-400 text-sm mb-8">Join the next generation of Indian investors</p>
+
+            <!-- Signup Form -->
+            <form id="signupForm" class="space-y-5" novalidate>
+                <div class="space-y-2">
+                    <label for="fullname" class="text-sm font-medium text-gray-300 ml-1">Full Name</label>
+                    <input type="text" id="fullname" name="fullname" placeholder="John Doe" class="input-field w-full"
+                        required>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="space-y-2">
+                        <label for="email" class="text-sm font-medium text-gray-300 ml-1">Email Address</label>
+                        <input type="email" id="email" name="email" placeholder="you@example.com"
+                            class="input-field w-full" required>
+                    </div>
+                    <div class="space-y-2">
+                        <label for="phone" class="text-sm font-medium text-gray-300 ml-1">Phone Number</label>
+                        <div class="relative">
+                            <span
+                                class="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-500 font-medium">+91</span>
+                            <input type="tel" id="phone" name="phone" placeholder="9876543210"
+                                class="input-field pl-14 w-full" maxlength="10" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="space-y-2">
+                        <label for="password" class="text-sm font-medium text-gray-300 ml-1">Password</label>
+                        <input type="password" id="password" name="password" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                            class="input-field w-full" required>
+                        <!-- Strength Bar -->
+                        <div class="mt-2 h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                            <div id="strengthBar" class="h-full w-0 transition-all duration-300"></div>
+                        </div>
+                        <p id="strengthText" class="text-[10px] text-gray-500 mt-1 ml-1">Password strength</p>
+                    </div>
+                    <div class="space-y-2">
+                        <label for="confirm" class="text-sm font-medium text-gray-300 ml-1">Confirm Password</label>
+                        <input type="password" id="confirm" name="confirm" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                            class="input-field w-full" required>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3 py-2">
+                    <input type="checkbox" id="terms" name="terms"
+                        class="mt-1 w-4 h-4 rounded border-white/10 bg-white/5 text-electric focus:ring-electric focus:ring-offset-navy-dark"
+                        required>
+                    <label for="terms" class="text-xs text-gray-400 leading-relaxed cursor-pointer select-none">
+                        I agree to the <a href="#" class="text-electric hover:underline">Terms of Service</a> and <a
+                            href="#" class="text-electric hover:underline">Privacy Policy</a>. I understand that mutual
+                        fund investments are subject to market risks.
+                    </label>
+                </div>
+
+                <button type="submit"
+                    class="btn-primary w-full py-3.5 text-base font-semibold transition-all hover:scale-[1.02] active:scale-[0.98]">
+                    Create Account
+                </button>
+            </form>
+
+            <p class="text-center text-gray-400 text-sm mt-8">
+                Already have an account? <a href="login.html" class="text-electric font-semibold hover:underline">Log
+                    in</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="assets/js/main.js"></script>
+    <script>
+        // Password Strength Logic
+        const passInput = document.getElementById('password');
+        const strengthBar = document.getElementById('strengthBar');
+        const strengthText = document.getElementById('strengthText');
+
+        passInput.addEventListener('input', function () {
+            const val = this.value;
+            let score = 0;
+
+            if (val.length >= 8) score++;
+            if (/[A-Z]/.test(val)) score++;
+            if (/[0-9]/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
+
+            strengthBar.classList.remove('bg-danger', 'bg-yellow-500', 'bg-success');
+
+            if (val.length === 0) {
+                strengthBar.style.width = '0';
+                strengthText.innerText = 'Password strength';
+                strengthText.className = 'text-[10px] text-gray-500 mt-1 ml-1';
+            } else if (score < 2) {
+                strengthBar.style.width = '33%';
+                strengthBar.classList.add('bg-danger');
+                strengthText.innerText = 'Weak password';
+                strengthText.className = 'text-[10px] text-danger mt-1 ml-1';
+            } else if (score < 4) {
+                strengthBar.style.width = '66%';
+                strengthBar.classList.add('bg-yellow-500');
+                strengthText.innerText = 'Medium strength';
+                strengthText.className = 'text-[10px] text-yellow-500 mt-1 ml-1';
+            } else {
+                strengthBar.style.width = '100%';
+                strengthBar.classList.add('bg-success');
+                strengthText.innerText = 'Strong password';
+                strengthText.className = 'text-[10px] text-success mt-1 ml-1';
+            }
+        });
+
+        // Form Validation
+        document.getElementById('signupForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            let hasError = false;
+
+            this.querySelectorAll('input[required]').forEach(input => {
+                const parent = input.closest('.relative') || input.parentNode;
+                if ((input.type === 'checkbox' && !input.checked) || (input.type !== 'checkbox' && !input.value.trim())) {
+                    input.classList.add('border-danger');
+                    hasError = true;
+
+                    // Simple red shadow for checkboxes
+                    if (input.type === 'checkbox') input.style.boxShadow = '0 0 0 2px rgba(239, 68, 68, 0.4)';
+                } else {
+                    input.classList.remove('border-danger');
+                    input.style.boxShadow = '';
+                }
+            });
+
+            // Confirm Password Check
+            const confirm = document.getElementById('confirm');
+            if (confirm.value !== passInput.value) {
+                confirm.classList.add('border-danger');
+                hasError = true;
+            }
+
+            if (!hasError) {
+                const btn = this.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                btn.innerText = 'Creating account...';
+
+                setTimeout(() => {
+                    // Redirect to Step 2 (Verification)
+                    window.location.href = 'dashboard.html';
+                }, 2000);
+            }
+        });
+
+        // Phone Input: Only numbers
+        document.getElementById('phone').addEventListener('input', function (e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    </script>
+</body>
+
+</html>
+

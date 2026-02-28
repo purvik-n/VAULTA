@@ -1,0 +1,733 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.tailwindcss.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self';">
+    <title>Dashboard â€” Vaulta</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { DEFAULT: '#0A0F2C', dark: '#060B1A' },
+                        electric: '#2563EB',
+                        gold: '#F59E0B',
+                        'card-dark': '#111827',
+                        success: '#10B981',
+                        danger: '#EF4444',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        heading: ['Space Grotesk', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            background: #0A0F2C;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            min-height: 100vh;
+            background: #060B1A;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            border-radius: 12px;
+            color: #9CA3AF;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            background: rgba(37, 99, 235, 0.1);
+            color: #F9FAFB;
+        }
+
+        .nav-item.active {
+            background: rgba(37, 99, 235, 0.15);
+            color: #2563EB;
+            border-left: 3px solid #2563EB;
+        }
+
+        .nav-item svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .topbar {
+            background: rgba(6, 11, 26, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .stat-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 18px;
+            padding: 20px 24px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .glass-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 18px;
+        }
+
+        .badge-green {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10B981;
+            font-size: 11px;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .badge-red {
+            background: rgba(239, 68, 68, 0.15);
+            color: #EF4444;
+            font-size: 11px;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .badge-yellow {
+            background: rgba(245, 158, 11, 0.15);
+            color: #F59E0B;
+            font-size: 11px;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .badge-gray {
+            background: rgba(156, 163, 175, 0.1);
+            color: #9CA3AF;
+            font-size: 11px;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .invest-card {
+            min-width: 200px;
+            background: rgba(17, 24, 39, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 18px;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+            flex-shrink: 0;
+        }
+
+        .invest-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(37, 99, 235, 0.3);
+        }
+
+        .pulse-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .pulse-row:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding-bottom: 80px;
+            }
+        }
+
+        .mobile-nav {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-nav {
+                display: flex;
+            }
+        }
+    </style>
+  <link rel="icon" href="assets/images/icon.svg" type="image/svg+xml">
+</head>
+
+<body class="bg-navy-dark text-gray-100 font-sans">
+
+    <!-- ======= SIDEBAR ======= -->
+    <aside class="sidebar" id="sidebar">
+        <div class="p-6 flex items-center justify-between">
+            <a href="index.html"><img src="assets/images/logo.svg" alt="Vaulta" class="h-10 w-auto"></a>
+            <button class="md:hidden text-gray-400 hover:text-white p-1" id="closeSidebar">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <nav class="flex-1 px-3 space-y-1">
+            <a href="dashboard.html" class="nav-item active">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                Dashboard
+            </a>
+            <a href="investments.html" class="nav-item">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
+                Investments
+            </a>
+            <a href="transactions.html" class="nav-item">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                Transactions
+            </a>
+            <a href="payments.html" class="nav-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>Payments
+            </a>
+            <a href="profile.html" class="nav-item">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                Profile
+            </a>
+            <a href="settings.html" class="nav-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>Settings</a>
+        </nav>
+        <div class="p-4 mx-3 mb-4 rounded-xl bg-electric/10 border border-electric/20">
+            <p class="text-xs text-gray-400 mb-2">Start a new SIP today</p>
+            <a href="investments.html"
+                class="block text-center text-xs font-semibold py-2 rounded-lg bg-gold text-navy-dark hover:opacity-90 transition">+
+                New SIP</a>
+        </div>
+    </aside>
+
+    <!-- ======= MAIN CONTENT ======= -->
+    <div class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar px-4 md:px-8 py-4 flex items-center gap-4">
+            <button id="openSidebar" class="md:hidden text-gray-400 hover:text-white p-1 mr-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+            <!-- Search -->
+            <div class="flex-1 max-w-md relative hidden md:block">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-500">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                <input type="search" placeholder="Search funds, stocks, transactions..."
+                    class="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-sm text-gray-300 placeholder-gray-600 focus:outline-none focus:border-electric/50 focus:bg-white/[0.07] transition">
+            </div>
+            <div class="flex-1 md:flex-none"></div>
+            <!-- Dark Mode Toggle -->
+            <button id="theme-toggle"
+                class="relative w-12 h-6 rounded-full bg-white/10 border border-white/10 focus:outline-none"
+                title="Toggle dark mode">
+                <span
+                    class="theme-toggle-thumb absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-electric transition-transform"></span>
+            </button>
+            <!-- Notifications -->
+            <button class="relative p-2 rounded-xl bg-white/5 hover:bg-white/10 transition" aria-label="Notifications">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+                <span
+                    class="absolute -top-1 -right-1 w-5 h-5 bg-danger text-white text-[9px] font-bold rounded-full flex items-center justify-center">3</span>
+            </button>
+            <!-- Avatar -->
+            <button
+                class="w-9 h-9 rounded-xl bg-gradient-to-br from-electric to-blue-400 flex items-center justify-center text-white font-bold text-sm">A</button>
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <main class="p-4 md:p-8 space-y-8">
+
+            <!-- 1. WELCOME BANNER -->
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-heading font-bold text-white" id="greeting">Good Morning, Arjun
+                        ðŸ‘‹</h1>
+                    <p class="text-gray-500 text-sm mt-1" id="today-date">Saturday, 28 February 2026</p>
+                    <p class="text-gray-400 text-sm mt-1">Your portfolio is up <span
+                            class="text-success font-semibold">+â‚¹1,240</span> today. Markets are looking positive ðŸ“ˆ</p>
+                </div>
+                <div class="flex gap-3 mt-2 md:mt-0">
+                    <a href="investments.html"
+                        class="text-sm font-semibold px-5 py-2.5 rounded-xl bg-electric text-white hover:opacity-90 transition">+
+                        Invest</a>
+                    <a href="transactions.html"
+                        class="text-sm font-semibold px-5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 transition">View
+                        All</a>
+                </div>
+            </div>
+
+            <!-- 2. BALANCE CARDS -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="stat-card">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-gray-500 text-xs font-medium uppercase tracking-wide">Total Portfolio</span>
+                        <span class="badge-green">+4.8%</span>
+                    </div>
+                    <p class="text-2xl md:text-3xl font-bold text-white font-heading">â‚¹1,24,500</p>
+                    <p class="text-success text-xs mt-2 flex items-center gap-1">
+                        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                        </svg>
+                        â‚¹5,700 this month
+                    </p>
+                </div>
+                <div class="stat-card">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-gray-500 text-xs font-medium uppercase tracking-wide">SIP Running</span>
+                        <span class="badge-yellow">3 Active</span>
+                    </div>
+                    <p class="text-2xl md:text-3xl font-bold text-white font-heading">â‚¹8,000</p>
+                    <p class="text-gray-500 text-xs mt-2">Per month Â· next on 5th Mar</p>
+                </div>
+                <div class="stat-card">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-gray-500 text-xs font-medium uppercase tracking-wide">Today's Gain</span>
+                        <span class="badge-green">+1.0%</span>
+                    </div>
+                    <p class="text-2xl md:text-3xl font-bold text-success font-heading">+â‚¹1,240</p>
+                    <p class="text-gray-500 text-xs mt-2">Nifty 50: â†‘ +1.2% today</p>
+                </div>
+                <div class="stat-card">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-gray-500 text-xs font-medium uppercase tracking-wide">Risk Score</span>
+                        <span class="badge-yellow">Moderate</span>
+                    </div>
+                    <p class="text-2xl md:text-3xl font-bold text-gold font-heading">6.2/10</p>
+                    <div class="mt-2 h-1.5 rounded-full bg-white/5 overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-success via-gold to-danger rounded-full"
+                            style="width:62%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. CHARTS ROW -->
+            <div class="grid lg:grid-cols-5 gap-6">
+                <!-- Portfolio Growth Chart (60%) -->
+                <div class="glass-card p-6 lg:col-span-3">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h2 class="font-heading font-semibold text-white">Portfolio Growth</h2>
+                            <p class="text-gray-500 text-xs mt-1">Last 6 months performance</p>
+                        </div>
+                        <div class="flex gap-1 text-xs">
+                            <button class="px-3 py-1 rounded-lg bg-electric text-white font-medium">6M</button>
+                            <button
+                                class="px-3 py-1 rounded-lg bg-white/5 text-gray-400 hover:bg-white/10 transition">1Y</button>
+                            <button
+                                class="px-3 py-1 rounded-lg bg-white/5 text-gray-400 hover:bg-white/10 transition">All</button>
+                        </div>
+                    </div>
+                    <div class="relative h-56">
+                        <canvas id="portfolioChart"></canvas>
+                    </div>
+                </div>
+                <!-- Asset Allocation Doughnut (40%) -->
+                <div class="glass-card p-6 lg:col-span-2">
+                    <div class="mb-4">
+                        <h2 class="font-heading font-semibold text-white">Asset Allocation</h2>
+                        <p class="text-gray-500 text-xs mt-1">Portfolio breakdown</p>
+                    </div>
+                    <div class="relative h-48">
+                        <canvas id="allocationChart"></canvas>
+                    </div>
+                    <div class="mt-4 space-y-2">
+                        <div class="flex items-center justify-between text-xs text-gray-400"><span
+                                class="flex items-center gap-2"><span
+                                    class="w-2 h-2 rounded-full bg-electric inline-block"></span>Equity MF</span><span
+                                class="text-white font-medium">45%</span></div>
+                        <div class="flex items-center justify-between text-xs text-gray-400"><span
+                                class="flex items-center gap-2"><span
+                                    class="w-2 h-2 rounded-full bg-gold inline-block"></span>Stocks</span><span
+                                class="text-white font-medium">30%</span></div>
+                        <div class="flex items-center justify-between text-xs text-gray-400"><span
+                                class="flex items-center gap-2"><span
+                                    class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>Fixed
+                                Dep.</span><span class="text-white font-medium">15%</span></div>
+                        <div class="flex items-center justify-between text-xs text-gray-400"><span
+                                class="flex items-center gap-2"><span
+                                    class="w-2 h-2 rounded-full bg-purple-400 inline-block"></span>Crypto</span><span
+                                class="text-white font-medium">10%</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. INVESTMENTS QUICK VIEW -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-heading font-semibold text-white">Your Investments</h2>
+                    <a href="investments.html" class="text-xs text-electric hover:underline font-medium">View All â†’</a>
+                </div>
+                <div class="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+                    <div class="invest-card">
+                        <div class="flex items-center gap-2 mb-3">
+                            <div
+                                class="w-9 h-9 rounded-xl bg-blue-600/20 flex items-center justify-center text-blue-400 font-bold text-sm">
+                                MF</div>
+                            <div>
+                                <p class="text-white text-sm font-semibold leading-tight">HDFC Mid-Cap</p>
+                                <p class="text-gray-500 text-[10px]">Mutual Fund</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-400 text-[11px] mb-1">NAV: <span
+                                class="text-white font-medium">â‚¹88.40</span></p>
+                        <p class="text-success text-sm font-semibold">+22.4% <span
+                                class="text-gray-500 text-[10px] font-normal">1Y return</span></p>
+                    </div>
+                    <div class="invest-card">
+                        <div class="flex items-center gap-2 mb-3">
+                            <div
+                                class="w-9 h-9 rounded-xl bg-red-600/20 flex items-center justify-center text-red-400 font-bold text-sm">
+                                RI</div>
+                            <div>
+                                <p class="text-white text-sm font-semibold leading-tight">Reliance Ind.</p>
+                                <p class="text-gray-500 text-[10px]">NSE Stock</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-400 text-[11px] mb-1">LTP: <span
+                                class="text-white font-medium">â‚¹2,840</span></p>
+                        <p class="text-danger text-sm font-semibold">-0.8% <span
+                                class="text-gray-500 text-[10px] font-normal">today</span></p>
+                    </div>
+                    <div class="invest-card">
+                        <div class="flex items-center gap-2 mb-3">
+                            <div
+                                class="w-9 h-9 rounded-xl bg-blue-800/30 flex items-center justify-center text-blue-300 font-bold text-sm">
+                                SB</div>
+                            <div>
+                                <p class="text-white text-sm font-semibold leading-tight">SBI Blue Chip</p>
+                                <p class="text-gray-500 text-[10px]">SIP Â· Active</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-400 text-[11px] mb-1">SIP: <span
+                                class="text-white font-medium">â‚¹3,000/mo</span></p>
+                        <p class="text-success text-sm font-semibold">+61% <span
+                                class="text-gray-500 text-[10px] font-normal">3Y return</span></p>
+                    </div>
+                    <div class="invest-card">
+                        <div class="flex items-center gap-2 mb-3">
+                            <div
+                                class="w-9 h-9 rounded-xl bg-gold/20 flex items-center justify-center text-gold font-bold text-sm">
+                                â‚¿</div>
+                            <div>
+                                <p class="text-white text-sm font-semibold leading-tight">Bitcoin</p>
+                                <p class="text-gray-500 text-[10px]">Crypto</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-400 text-[11px] mb-1">Price: <span
+                                class="text-white font-medium">â‚¹52,40,000</span></p>
+                        <p class="text-success text-sm font-semibold">+3.2% <span
+                                class="text-gray-500 text-[10px] font-normal">today</span></p>
+                    </div>
+                    <div
+                        class="invest-card flex items-center justify-center border-dashed border-electric/20 hover:border-electric/40">
+                        <div class="text-center">
+                            <p class="text-3xl text-electric/50 mb-2">+</p>
+                            <p class="text-gray-500 text-xs">Add Investment</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5 + 6/7: Bottom Grid â€” Transactions left, Widgets right -->
+            <div class="grid xl:grid-cols-3 gap-6">
+
+                <!-- 5. RECENT TRANSACTIONS TABLE -->
+                <div class="glass-card xl:col-span-2 overflow-hidden">
+                    <div class="flex items-center justify-between p-6 pb-4">
+                        <h2 class="font-heading font-semibold text-white">Recent Transactions</h2>
+                        <a href="transactions.html" class="text-xs text-electric hover:underline font-medium">View All
+                            â†’</a>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="border-y border-white/5">
+                                    <th
+                                        class="text-left text-gray-500 text-[11px] uppercase tracking-wide font-medium px-6 py-3">
+                                        Description</th>
+                                    <th
+                                        class="text-left text-gray-500 text-[11px] uppercase tracking-wide font-medium px-3 py-3 hidden md:table-cell">
+                                        Category</th>
+                                    <th
+                                        class="text-left text-gray-500 text-[11px] uppercase tracking-wide font-medium px-3 py-3 hidden md:table-cell">
+                                        Date</th>
+                                    <th
+                                        class="text-right text-gray-500 text-[11px] uppercase tracking-wide font-medium px-6 py-3">
+                                        Amount</th>
+                                    <th
+                                        class="text-right text-gray-500 text-[11px] uppercase tracking-wide font-medium px-6 py-3 hidden sm:table-cell">
+                                        Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="txTable">
+                                <!-- Rows injected by JS below -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right column: Market Pulse + Reminders -->
+                <div class="space-y-6">
+
+                    <!-- 6. MARKET PULSE -->
+                    <div class="glass-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="font-heading font-semibold text-white">Market Pulse</h2>
+                            <span class="flex items-center gap-1.5 text-[10px] text-success font-semibold"><span
+                                    class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>Live</span>
+                        </div>
+                        <div class="pulse-row">
+                            <div>
+                                <p class="text-white text-sm font-semibold">Nifty 50</p>
+                                <p class="text-gray-500 text-[11px]">NSE</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-white text-sm font-semibold">24,520</p>
+                                <p class="text-success text-[11px] font-semibold">â†‘ +1.2%</p>
+                            </div>
+                        </div>
+                        <div class="pulse-row">
+                            <div>
+                                <p class="text-white text-sm font-semibold">Sensex</p>
+                                <p class="text-gray-500 text-[11px]">BSE</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-white text-sm font-semibold">80,450</p>
+                                <p class="text-success text-[11px] font-semibold">â†‘ +0.9%</p>
+                            </div>
+                        </div>
+                        <div class="pulse-row">
+                            <div>
+                                <p class="text-white text-sm font-semibold">Gold</p>
+                                <p class="text-gray-500 text-[11px]">per 10g</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-white text-sm font-semibold">â‚¹71,200</p>
+                                <p class="text-success text-[11px] font-semibold">â†‘ +0.3%</p>
+                            </div>
+                        </div>
+                        <div class="pulse-row">
+                            <div>
+                                <p class="text-white text-sm font-semibold">USD/INR</p>
+                                <p class="text-gray-500 text-[11px]">Forex</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-white text-sm font-semibold">â‚¹83.42</p>
+                                <p class="text-gray-500 text-[11px]">â€“ 0.0%</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 7. UPCOMING REMINDERS -->
+                    <div class="glass-card p-6">
+                        <h2 class="font-heading font-semibold text-white mb-4">Upcoming Reminders</h2>
+                        <div class="space-y-3">
+                            <div class="flex items-start gap-3">
+                                <div
+                                    class="w-8 h-8 rounded-xl bg-blue-500/10 flex items-center justify-center text-electric flex-shrink-0 text-sm">
+                                    ðŸ“…</div>
+                                <div>
+                                    <p class="text-white text-xs font-semibold">SIP Due â€” HDFC Mid-Cap</p>
+                                    <p class="text-gray-500 text-[11px] mt-0.5">5th of every month</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div
+                                    class="w-8 h-8 rounded-xl bg-gold/10 flex items-center justify-center text-gold flex-shrink-0 text-sm">
+                                    ðŸ¦</div>
+                                <div>
+                                    <p class="text-white text-xs font-semibold">FD Maturity â€” SBI</p>
+                                    <p class="text-gray-500 text-[11px] mt-0.5">March 15, 2026 Â· â‚¹50,000</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div
+                                    class="w-8 h-8 rounded-xl bg-red-500/10 flex items-center justify-center text-danger flex-shrink-0 text-sm">
+                                    ðŸ“‹</div>
+                                <div>
+                                    <p class="text-white text-xs font-semibold">Tax Filing Deadline</p>
+                                    <p class="text-gray-500 text-[11px] mt-0.5">July 31, 2026</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav
+        class="mobile-nav fixed bottom-0 inset-x-0 z-50 bg-navy border-t border-white/5 px-2 py-2 justify-around items-center">
+        <a href="dashboard.html" class="flex flex-col items-center gap-0.5 text-electric">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            <span class="text-[10px] font-medium">Home</span>
+        </a>
+        <a href="investments.html" class="flex flex-col items-center gap-0.5 text-gray-500">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+            <span class="text-[10px]">Invest</span>
+        </a>
+        <a href="transactions.html" class="flex flex-col items-center gap-0.5 text-gray-500">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            <span class="text-[10px]">Activity</span>
+        </a>
+        <a href="#" class="flex flex-col items-center gap-0.5 text-gray-500">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+            </svg>
+            <span class="text-[10px]">Pay</span>
+        </a>
+        <a href="profile.html" class="flex flex-col items-center gap-0.5 text-gray-500">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            <span class="text-[10px]">Profile</span>
+        </a>
+    </nav>
+
+    <script src="assets/js/darkmode.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/charts.js"></script>
+    <script>
+        // Sidebar Toggle
+        const sidebar = document.getElementById('sidebar');
+        document.getElementById('openSidebar').addEventListener('click', () => sidebar.classList.add('open'));
+        document.getElementById('closeSidebar').addEventListener('click', () => sidebar.classList.remove('open'));
+
+        // Greeting based on time
+        (function () {
+            const h = new Date().getHours();
+            const g = h < 12 ? 'Good Morning' : h < 18 ? 'Good Afternoon' : 'Good Evening';
+            document.getElementById('greeting').textContent = g + ', Arjun ðŸ‘‹';
+            const d = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('today-date').textContent = d;
+        })();
+
+        // Transaction rows
+        const txns = [
+            { icon: 'ðŸ“ˆ', desc: 'Zerodha SIP â€” HDFC Mid-Cap', cat: 'Investment', date: '28 Feb 2026', amt: '-â‚¹3,000', type: 'debit', status: 'Completed' },
+            { icon: 'ðŸ’µ', desc: 'Salary Credit â€” TechCorp Pvt Ltd', cat: 'Income', date: '25 Feb 2026', amt: '+â‚¹85,000', type: 'credit', status: 'Completed' },
+            { icon: 'ðŸ›’', desc: 'Amazon Pay â€” Online Shopping', cat: 'Shopping', date: '24 Feb 2026', amt: '-â‚¹2,349', type: 'debit', status: 'Completed' },
+            { icon: 'ðŸ’°', desc: 'Dividend Received â€” Infosys', cat: 'Dividend', date: '22 Feb 2026', amt: '+â‚¹1,540', type: 'credit', status: 'Completed' },
+            { icon: 'ðŸ”', desc: 'Swiggy â€” Food Delivery', cat: 'Food', date: '22 Feb 2026', amt: '-â‚¹480', type: 'debit', status: 'Completed' },
+            { icon: 'ðŸ“Š', desc: 'Groww SIP â€” SBI Blue Chip', cat: 'Investment', date: '21 Feb 2026', amt: '-â‚¹3,000', type: 'debit', status: 'Pending' },
+            { icon: 'âš¡', desc: 'BESCOM Electricity Bill', cat: 'Utilities', date: '20 Feb 2026', amt: '-â‚¹1,230', type: 'debit', status: 'Completed' },
+            { icon: 'ðŸŽ¬', desc: 'Netflix Subscription', cat: 'Entertainment', date: '18 Feb 2026', amt: '-â‚¹649', type: 'debit', status: 'Completed' },
+            { icon: 'ðŸ“ˆ', desc: 'Mutual Fund Redemption â€” ICICI', cat: 'Investment', date: '15 Feb 2026', amt: '+â‚¹12,500', type: 'credit', status: 'Completed' },
+            { icon: 'ðŸš—', desc: 'Uber â€” Cab Booking', cat: 'Transport', date: '14 Feb 2026', amt: '-â‚¹290', type: 'debit', status: 'Failed' },
+        ];
+
+        const tbody = document.getElementById('txTable');
+        txns.forEach(t => {
+            const statusCls = t.status === 'Completed' ? 'badge-green' : t.status === 'Pending' ? 'badge-yellow' : 'badge-red';
+            const amtCls = t.type === 'credit' ? 'text-success' : 'text-white';
+            tbody.insertAdjacentHTML('beforeend', `
+        <tr class="border-b border-white/[0.04] hover:bg-white/[0.02] transition-colors">
+          <td class="px-6 py-3.5">
+            <div class="flex items-center gap-3">
+              <span class="text-lg">${t.icon}</span>
+              <span class="text-gray-200 text-sm font-medium leading-tight max-w-[180px] truncate">${t.desc}</span>
+            </div>
+          </td>
+          <td class="px-3 py-3.5 hidden md:table-cell">
+            <span class="text-gray-500 text-xs">${t.cat}</span>
+          </td>
+          <td class="px-3 py-3.5 hidden md:table-cell">
+            <span class="text-gray-500 text-xs whitespace-nowrap">${t.date}</span>
+          </td>
+          <td class="px-6 py-3.5 text-right">
+            <span class="${amtCls} text-sm font-semibold">${t.amt}</span>
+          </td>
+          <td class="px-6 py-3.5 text-right hidden sm:table-cell">
+            <span class="${statusCls}">${t.status}</span>
+          </td>
+        </tr>
+      `);
+        });
+        // Charts initialized by assets/js/charts.js
+    </script>
+</body>
+
+</html>
+
+

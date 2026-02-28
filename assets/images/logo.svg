@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 52" fill="none">
+  <defs>
+    <!-- Gold gradient for the $ sign -->
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"  stop-color="#FFD966"/>
+      <stop offset="45%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <!-- Glow filter for $ -->
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <!-- Subtle white glow for VAU / LTA -->
+    <filter id="whiteGlow" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="1" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- ── Wordmark row ── -->
+  <!-- VAU -->
+  <text
+    x="2" y="36"
+    font-family="'Space Grotesk', 'Inter', Arial, sans-serif"
+    font-weight="800"
+    font-size="38"
+    letter-spacing="-1"
+    fill="white"
+    filter="url(#whiteGlow)"
+  >VAU</text>
+
+  <!-- $ (gold, glowing, slightly larger & raised) -->
+  <text
+    x="100" y="36"
+    font-family="'Space Grotesk', 'Inter', Arial, sans-serif"
+    font-weight="900"
+    font-size="42"
+    fill="url(#goldGrad)"
+    filter="url(#glow)"
+  >$</text>
+
+  <!-- LTA -->
+  <text
+    x="128" y="36"
+    font-family="'Space Grotesk', 'Inter', Arial, sans-serif"
+    font-weight="800"
+    font-size="38"
+    letter-spacing="-1"
+    fill="white"
+    filter="url(#whiteGlow)"
+  >LTA</text>
+
+  <!-- ── Tagline ── -->
+  <text
+    x="2" y="50"
+    font-family="'Inter', Arial, sans-serif"
+    font-weight="400"
+    font-size="9.5"
+    letter-spacing="1.5"
+    fill="#9CA3AF"
+  >Secure. Grow. Simplify.</text>
+</svg>

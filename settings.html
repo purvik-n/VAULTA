@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.tailwindcss.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self';">
+    <link rel="icon" href="assets/images/icon.svg" type="image/svg+xml">
+    <title>Settings &#8212; Vaulta</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { DEFAULT: '#0A0F2C', dark: '#060B1A' },
+                        electric: '#2563EB',
+                        gold: '#F59E0B',
+                        success: '#10B981',
+                        danger: '#EF4444',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        heading: ['Space Grotesk', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            background: #0A0F2C;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            transition: transform .3s ease
+        }
+
+        .main-content {
+            margin-left: 250px;
+            min-height: 100vh;
+            background: #060B1A
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            border-radius: 12px;
+            color: #9CA3AF;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all .2s
+        }
+
+        .nav-item:hover {
+            background: rgba(37, 99, 235, 0.1);
+            color: #F9FAFB
+        }
+
+        .nav-item.active {
+            background: rgba(37, 99, 235, 0.15);
+            color: #2563EB;
+            border-left: 3px solid #2563EB
+        }
+
+        .nav-item svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0
+        }
+
+        .topbar {
+            background: rgba(6, 11, 26, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 40
+        }
+
+        .glass-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 18px
+        }
+
+        .toggle {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0
+        }
+
+        .toggle-slider {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background .2s;
+            border: 1px solid rgba(255, 255, 255, 0.1)
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 2px;
+            top: 2px;
+            background: #9CA3AF;
+            border-radius: 50%;
+            transition: transform .2s, background .2s
+        }
+
+        .toggle input:checked+.toggle-slider {
+            background: rgba(37, 99, 235, 0.25);
+            border-color: rgba(37, 99, 235, 0.4)
+        }
+
+        .toggle input:checked+.toggle-slider::before {
+            transform: translateX(20px);
+            background: #2563EB
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 14px;
+            color: #F9FAFB;
+            transition: border-color .2s;
+            outline: none
+        }
+
+        .form-input:focus {
+            border-color: rgba(37, 99, 235, 0.5)
+        }
+
+        select.form-input option {
+            background: #0A0F2C;
+            color: #F9FAFB
+        }
+
+        .settings-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            color: #9CA3AF;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all .15s;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04)
+        }
+
+        .settings-link:hover,
+        .settings-link.active {
+            background: rgba(37, 99, 235, 0.1);
+            color: #F9FAFB
+        }
+
+        .settings-link.active {
+            color: #2563EB;
+            border-left: 2px solid #2563EB
+        }
+
+        .section-card {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            padding-bottom: 32px;
+            margin-bottom: 32px
+        }
+
+        .section-card:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0
+        }
+
+        .color-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform .15s, box-shadow .15s
+        }
+
+        .color-dot:hover {
+            transform: scale(1.15)
+        }
+
+        .color-dot.selected {
+            box-shadow: 0 0 0 3px #060B1A, 0 0 0 5px currentColor
+        }
+
+        .size-btn {
+            padding: 6px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #9CA3AF;
+            cursor: pointer;
+            transition: all .15s
+        }
+
+        .size-btn:hover {
+            border-color: rgba(37, 99, 235, 0.3);
+            color: #F9FAFB
+        }
+
+        .size-btn.selected {
+            background: rgba(37, 99, 235, 0.15);
+            color: #2563EB;
+            border-color: #2563EB
+        }
+
+        @media(max-width:768px) {
+            .sidebar {
+                transform: translateX(-100%)
+            }
+
+            .sidebar.open {
+                transform: translateX(0)
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding-bottom: 80px
+            }
+        }
+
+        .mobile-nav {
+            display: none
+        }
+
+        @media(max-width:768px) {
+            .mobile-nav {
+                display: flex
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-[#060B1A] text-gray-100 font-sans">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="p-6 flex items-center justify-between">
+            <a href="index.html"><img src="assets/images/logo.svg" alt="Vaulta" class="h-10 w-auto"></a>
+            <button class="md:hidden text-gray-400 hover:text-white p-1" id="closeSidebar">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <nav class="flex-1 px-3 space-y-1">
+            <a href="dashboard.html" class="nav-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>Dashboard</a>
+            <a href="investments.html" class="nav-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>Investments</a>
+            <a href="transactions.html" class="nav-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>Transactions</a>
+            <a href="payments.html" class="nav-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                </svg>Payments</a>
+            <a href="profile.html" class="nav-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>Profile</a>
+            <a href="settings.html" class="nav-item active"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>Settings</a>
+        </nav>
+        <div class="p-4 mx-3 mb-4 rounded-xl bg-electric/10 border border-electric/20">
+            <p class="text-xs text-gray-400 mb-2">Start a new SIP today</p>
+            <a href="investments.html"
+                class="block text-center text-xs font-semibold py-2 rounded-lg bg-gold text-[#0A0F2C] hover:opacity-90 transition">+
+                New SIP</a>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-content">
+        <!-- TOP BAR -->
+        <header class="topbar px-4 md:px-8 py-4 flex items-center gap-4">
+            <button id="openSidebar" class="md:hidden text-gray-400 hover:text-white p-1 mr-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+            <div class="flex-1">
+                <p class="text-gray-400 text-sm font-medium">App Configuration</p>
+            </div>
+            <button class="relative p-2 rounded-xl bg-white/5 hover:bg-white/10 transition" data-bell>
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+                <span
+                    class="absolute -top-1 -right-1 w-4 h-4 bg-danger text-white text-[9px] font-bold rounded-full flex items-center justify-center">3</span>
+            </button>
+            <div
+                class="w-9 h-9 rounded-xl bg-gradient-to-br from-electric to-blue-400 flex items-center justify-center text-white font-bold text-sm">
+                A</div>
+        </header>
+
+        <main class="p-4 md:p-8">
+            <!-- PAGE HEADER -->
+            <div class="mb-8">
+                <p class="text-electric text-xs font-semibold uppercase tracking-widest mb-1">CONFIGURATION</p>
+                <h1 class="font-heading text-3xl font-bold text-white">Settings</h1>
+                <p class="text-gray-500 text-sm mt-1">Customize your Vaulta experience</p>
+            </div>
+
+            <div class="flex flex-col xl:flex-row gap-8">
+                <!-- LEFT: Settings Menu -->
+                <div class="xl:w-64 flex-shrink-0">
+                    <div class="glass-card p-4 xl:sticky xl:top-24">
+                        <div class="space-y-0.5">
+                            <div class="settings-link active" onclick="scrollToSec('sec-notif')">&#x1F514; Notifications
+                            </div>
+                            <div class="settings-link" onclick="scrollToSec('sec-security')">&#x1F512; Security &amp;
+                                Privacy</div>
+                            <div class="settings-link" onclick="scrollToSec('sec-appearance')">&#x1F3A8; Appearance
+                            </div>
+                            <div class="settings-link" onclick="scrollToSec('sec-payment')">&#x1F4B3; Payment Settings
+                            </div>
+                            <div class="settings-link" onclick="scrollToSec('sec-invest')">&#x1F4CA; Investment
+                                Preferences</div>
+                            <div class="settings-link" onclick="scrollToSec('sec-lang')">&#x1F310; Language &amp; Region
+                            </div>
+                            <div class="settings-link" onclick="scrollToSec('sec-help')">&#x2753; Help &amp; Support
+                            </div>
+                            <div class="settings-link border-b-0" onclick="scrollToSec('sec-danger')">&#x1F6A8; Danger
+                                Zone</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Settings Content -->
+                <div class="flex-1 space-y-0 min-w-0">
+
+                    <!-- NOTIFICATIONS -->
+                    <div class="section-card" id="sec-notif">
+                        <h2 class="font-heading font-semibold text-white text-lg mb-1">Notification Preferences</h2>
+                        <p class="text-gray-500 text-xs mb-6">Choose what alerts you receive</p>
+                        <div class="space-y-5">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-white text-sm font-medium">SIP Debit Alerts</p>
+                                    <p class="text-gray-500 text-xs mt-0.5">Get notified before each SIP deduction</p>
+                                </div><label class="toggle"><input type="checkbox" checked><span
+                                        class="toggle-slider"></span></label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-white text-sm font-medium">Market Alerts</p>
+                                    <p class="text-gray-500 text-xs mt-0.5">Nifty/Sensex significant movement alerts</p>
+                                </div><label class="toggle"><input type="checkbox" checked><span
+                                        class="toggle-slider"></span></label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-white text-sm font-medium">Transaction Alerts</p>
+                                    <p class="text-gray-500 text-xs mt-0.5">Every credit and debit notification</p>
+                                </div><label class="toggle"><input type="checkbox" checked><span
+                                        class="toggle-slider"></span></label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-white text-sm font-medium">Price Alerts</p>
+                                    <p class="text-gray-500 text-xs mt-0.5">When a stock crosses your set target</p>
+                                </div><label class="toggle"><input type="checkbox" checked><span
+                                        class="toggle-slider"></span></label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-white text-sm font-medium">Promotional Offers</p>
+                                    <p class="text-gray-500 text-xs mt-0.5">Cashback and offer notifications</p>
+                                </div><label class="toggle"><input type="checkbox"><span
+                                        class="toggle-slider"></span></label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-white text-sm font-medium">Weekly Portfolio Report</p>
+                                    <p class="text-gray-500 text-xs mt-0.5">Sunday portfolio summary email</p>
+                                </div><label class="toggle"><input type="checkbox" checked><span
+                                        class="toggle-slider"></span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECURITY -->
+                    <div class="section-card" id="sec-security">
+                        <h2 class="font-heading font-semibold text-white text-lg mb-1">Security Settings</h2>
+                        <p class="text-gray-500 text-xs mb-6">Manage authentication and privacy</p>
+                        <div class="space-y-5 mb-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-white text-sm font-medium">Two-Factor Authentication</p>
+                                    <p class="text-gray-500 text-xs mt-0.5">Adds an extra layer of security</p>
+                                </div><label class="toggle"><input type="checkbox" checked><span
+                                        class="toggle-slider"></span></label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-white text-sm font-medium">Biometric Login</p>
+                                    <p class="text-gray-500 text-xs mt-0.5">Use fingerprint or face ID</p>
+                                </div><label class="toggle"><input type="checkbox"><span
+                                        class="toggle-slider"></span></label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-white text-sm font-medium">Login Notifications</p>
+                                    <p class="text-gray-500 text-xs mt-0.5">Email alert on every new login</p>
+                                </div><label class="toggle"><input type="checkbox" checked><span
+                                        class="toggle-slider"></span></label>
+                            </div>
+                        </div>
+                        <button
+                            class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 transition mb-6">Change
+                            Password</button>
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-sm font-semibold text-white">Active Sessions</h3>
+                                <button
+                                    class="text-xs font-semibold px-4 py-2 rounded-xl bg-danger/10 text-danger border border-danger/20 hover:bg-danger/20 transition">Logout
+                                    All Devices</button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm">
+                                    <thead>
+                                        <tr class="border-b border-white/[0.06]">
+                                            <th
+                                                class="py-2 px-3 text-left text-gray-500 text-[10px] uppercase font-bold">
+                                                Device</th>
+                                            <th
+                                                class="py-2 px-3 text-left text-gray-500 text-[10px] uppercase font-bold">
+                                                Location</th>
+                                            <th
+                                                class="py-2 px-3 text-left text-gray-500 text-[10px] uppercase font-bold">
+                                                Last Active</th>
+                                            <th
+                                                class="py-2 px-3 text-right text-gray-500 text-[10px] uppercase font-bold">
+                                                Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="border-b border-white/[0.04]">
+                                            <td class="py-3 px-3 text-white">&#x1F4F1; iPhone 14 Pro</td>
+                                            <td class="py-3 px-3 text-gray-400">Bengaluru, IN</td>
+                                            <td class="py-3 px-3 text-success text-xs">Just now</td>
+                                            <td class="py-3 px-3 text-right"><span
+                                                    class="text-gray-500 text-xs">Current</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-3 px-3 text-white">&#x1F4BB; MacBook Pro</td>
+                                            <td class="py-3 px-3 text-gray-400">Bengaluru, IN</td>
+                                            <td class="py-3 px-3 text-gray-400 text-xs">2 hours ago</td>
+                                            <td class="py-3 px-3 text-right"><button
+                                                    class="text-xs text-danger hover:underline">Logout</button></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- APPEARANCE -->
+                    <div class="section-card" id="sec-appearance">
+                        <h2 class="font-heading font-semibold text-white text-lg mb-1">Display &amp; Theme</h2>
+                        <p class="text-gray-500 text-xs mb-6">Customize the look and feel</p>
+                        <div class="space-y-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-white text-sm font-medium">Dark Mode</p>
+                                    <p class="text-gray-500 text-xs mt-0.5">Use dark theme across the app</p>
+                                </div><label class="toggle"><input type="checkbox" checked id="darkModeToggle"
+                                        data-dark-toggle><span class="toggle-slider"></span></label>
+                            </div>
+                            <!-- Theme color -->
+                            <div>
+                                <p class="text-white text-sm font-medium mb-3">Theme Color</p>
+                                <div class="flex gap-3">
+                                    <div class="color-dot selected" style="background:#2563EB;color:#2563EB"
+                                        onclick="setColor(this,'#2563EB')"></div>
+                                    <div class="color-dot" style="background:#8B5CF6;color:#8B5CF6"
+                                        onclick="setColor(this,'#8B5CF6')"></div>
+                                    <div class="color-dot" style="background:#10B981;color:#10B981"
+                                        onclick="setColor(this,'#10B981')"></div>
+                                    <div class="color-dot" style="background:#EF4444;color:#EF4444"
+                                        onclick="setColor(this,'#EF4444')"></div>
+                                </div>
+                            </div>
+                            <!-- Font size -->
+                            <div>
+                                <p class="text-white text-sm font-medium mb-3">Font Size</p>
+                                <div class="flex gap-2">
+                                    <button class="size-btn" onclick="setSize(this)">Small</button>
+                                    <button class="size-btn selected" onclick="setSize(this)">Medium</button>
+                                    <button class="size-btn" onclick="setSize(this)">Large</button>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-white text-sm font-medium">Compact Mode</p>
+                                    <p class="text-gray-500 text-xs mt-0.5">Reduce spacing for more content</p>
+                                </div><label class="toggle"><input type="checkbox"><span
+                                        class="toggle-slider"></span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PAYMENT SETTINGS (placeholder stub) -->
+                    <div class="section-card" id="sec-payment">
+                        <h2 class="font-heading font-semibold text-white text-lg mb-1">Payment Settings</h2>
+                        <p class="text-gray-500 text-xs mb-4">Configure payment preferences</p>
+                        <a href="payments.html"
+                            class="inline-flex items-center gap-2 text-electric text-sm font-semibold hover:underline">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                            </svg>
+                            Manage Payment Methods
+                        </a>
+                    </div>
+
+                    <!-- INVESTMENT PREFERENCES -->
+                    <div class="section-card" id="sec-invest">
+                        <h2 class="font-heading font-semibold text-white text-lg mb-1">Investment Settings</h2>
+                        <p class="text-gray-500 text-xs mb-6">Configure your investment behavior</p>
+                        <!-- Risk Profile -->
+                        <p class="text-white text-sm font-medium mb-3">Risk Profile</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                            <button
+                                class="p-4 rounded-xl bg-white/[0.03] border border-white/8 text-left hover:border-white/20 transition"
+                                onclick="selectRisk(this)">
+                                <p class="text-white text-sm font-semibold mb-1">Conservative</p>
+                                <p class="text-gray-500 text-[10px]">Low risk, stable returns</p>
+                            </button>
+                            <button class="p-4 rounded-xl bg-electric/[0.08] border border-electric/30 text-left"
+                                onclick="selectRisk(this)">
+                                <p class="text-electric text-sm font-semibold mb-1">Moderate &#x2713;</p>
+                                <p class="text-gray-500 text-[10px]">Balanced risk-reward</p>
+                            </button>
+                            <button
+                                class="p-4 rounded-xl bg-white/[0.03] border border-white/8 text-left hover:border-white/20 transition"
+                                onclick="selectRisk(this)">
+                                <p class="text-white text-sm font-semibold mb-1">Aggressive</p>
+                                <p class="text-gray-500 text-[10px]">High risk, high returns</p>
+                            </button>
+                        </div>
+                        <div class="space-y-5">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-white text-sm font-medium">Auto-SIP</p>
+                                    <p class="text-gray-500 text-xs mt-0.5">Automatically invest on SIP dates without
+                                        manual approval</p>
+                                </div><label class="toggle"><input type="checkbox" checked><span
+                                        class="toggle-slider"></span></label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-white text-sm font-medium">Investment Reminders</p>
+                                    <p class="text-gray-500 text-xs mt-0.5">Notify before investment dates</p>
+                                </div><label class="toggle"><input type="checkbox" checked><span
+                                        class="toggle-slider"></span></label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-white text-sm font-medium">Default Mode: SIP</p>
+                                    <p class="text-gray-500 text-xs mt-0.5">Switch between Lumpsum and SIP</p>
+                                </div><label class="toggle"><input type="checkbox" checked><span
+                                        class="toggle-slider"></span></label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-white text-sm font-medium">Rounding Up</p>
+                                    <p class="text-gray-500 text-xs mt-0.5">Round up spending to nearest &#x20B9;10 and
+                                        invest the difference</p>
+                                </div><label class="toggle"><input type="checkbox"><span
+                                        class="toggle-slider"></span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LANGUAGE & REGION -->
+                    <div class="section-card" id="sec-lang">
+                        <h2 class="font-heading font-semibold text-white text-lg mb-1">Regional Settings</h2>
+                        <p class="text-gray-500 text-xs mb-6">Language, currency, and date preferences</p>
+                        <div class="grid sm:grid-cols-2 gap-5">
+                            <div>
+                                <p class="text-gray-500 text-[10px] uppercase tracking-wider font-bold mb-2">Language
+                                </p>
+                                <select class="form-input">
+                                    <option selected>English</option>
+                                    <option>&#x0939;&#x093F;&#x0928;&#x094D;&#x0926;&#x0940; &#x2014; Hindi</option>
+                                    <option>&#x0BA4;&#x0BAE;&#x0BBF;&#x0BB4;&#x0BCD; &#x2014; Tamil</option>
+                                    <option>&#x0C24;&#x0C46;&#x0C32;&#x0C41;&#x0C17;&#x0C41; &#x2014; Telugu</option>
+                                    <option>&#x0C95;&#x0CA8;&#x0CCD;&#x0CA8;&#x0CA1; &#x2014; Kannada</option>
+                                </select>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 text-[10px] uppercase tracking-wider font-bold mb-2">Currency
+                                </p>
+                                <div class="form-input bg-white/[0.02] text-gray-400 cursor-not-allowed">INR &#x2014;
+                                    &#x20B9; (Indian Rupee)</div>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 text-[10px] uppercase tracking-wider font-bold mb-2">Date Format
+                                </p>
+                                <div class="flex gap-2">
+                                    <button class="size-btn selected">DD-MM-YYYY</button>
+                                    <button class="size-btn">MM-DD-YYYY</button>
+                                    <button class="size-btn">YYYY-MM-DD</button>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 text-[10px] uppercase tracking-wider font-bold mb-2">Time Zone
+                                </p>
+                                <span
+                                    class="inline-flex items-center gap-1.5 bg-electric/10 text-electric text-xs font-semibold px-3 py-1.5 rounded-full border border-electric/20">IST
+                                    (UTC+5:30)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HELP & SUPPORT -->
+                    <div class="section-card" id="sec-help">
+                        <h2 class="font-heading font-semibold text-white text-lg mb-1">Help &amp; Support</h2>
+                        <p class="text-gray-500 text-xs mb-6">Get assistance when you need it</p>
+                        <div class="grid sm:grid-cols-2 gap-4 mb-6">
+                            <div
+                                class="p-5 rounded-xl bg-white/[0.03] border border-white/8 hover:border-electric/20 transition cursor-pointer">
+                                <p class="text-xl mb-2">&#x1F4D6;</p>
+                                <p class="text-white text-sm font-semibold">FAQs</p>
+                                <p class="text-gray-500 text-xs mt-1">Browse common questions</p>
+                            </div>
+                            <div
+                                class="p-5 rounded-xl bg-white/[0.03] border border-white/8 hover:border-electric/20 transition cursor-pointer">
+                                <p class="text-xl mb-2">&#x1F4AC;</p>
+                                <p class="text-white text-sm font-semibold">Live Chat</p>
+                                <p class="text-gray-500 text-xs mt-1">Chat with support (9AM&#x2013;6PM)</p>
+                            </div>
+                            <div
+                                class="p-5 rounded-xl bg-white/[0.03] border border-white/8 hover:border-electric/20 transition cursor-pointer">
+                                <p class="text-xl mb-2">&#x1F4E7;</p>
+                                <p class="text-white text-sm font-semibold">Email Support</p>
+                                <p class="text-gray-500 text-xs mt-1">support@vaulta.in</p>
+                            </div>
+                            <div
+                                class="p-5 rounded-xl bg-white/[0.03] border border-white/8 hover:border-electric/20 transition cursor-pointer">
+                                <p class="text-xl mb-2">&#x1F4DE;</p>
+                                <p class="text-white text-sm font-semibold">Call Us</p>
+                                <p class="text-gray-500 text-xs mt-1">1800-VAULTA (toll free)</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 text-xs text-center">Vaulta v2.4.1 &#x2014; Last updated: Feb 2026</p>
+                    </div>
+
+                    <!-- DANGER ZONE -->
+                    <div class="rounded-2xl border border-danger/25 bg-danger/[0.04] p-6" id="sec-danger">
+                        <div class="flex items-center gap-3 mb-1">
+                            <svg class="w-5 h-5 text-danger flex-shrink-0" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                            <h2 class="font-heading font-semibold text-danger text-lg">Danger Zone</h2>
+                        </div>
+                        <p class="text-gray-500 text-xs mb-6 ml-8">These actions are irreversible. Please proceed with
+                            caution.</p>
+                        <div class="space-y-3">
+                            <div
+                                class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl bg-white/[0.02] border border-white/8">
+                                <div>
+                                    <p class="text-white text-sm font-semibold">Deactivate Account</p>
+                                    <p class="text-gray-500 text-xs mt-0.5">Temporarily disable your account</p>
+                                </div>
+                                <button
+                                    class="flex-shrink-0 px-5 py-2.5 rounded-xl text-sm font-semibold border border-danger/40 text-danger hover:bg-danger/10 transition">Deactivate</button>
+                            </div>
+                            <div
+                                class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl bg-white/[0.02] border border-white/8">
+                                <div>
+                                    <p class="text-white text-sm font-semibold">Export My Data</p>
+                                    <p class="text-gray-500 text-xs mt-0.5">Download all your data as JSON</p>
+                                </div>
+                                <button
+                                    class="flex-shrink-0 px-5 py-2.5 rounded-xl text-sm font-semibold bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 transition">Export
+                                    Data</button>
+                            </div>
+                            <div
+                                class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl bg-danger/[0.06] border border-danger/20">
+                                <div>
+                                    <p class="text-white text-sm font-semibold">Delete Account</p>
+                                    <p class="text-gray-500 text-xs mt-0.5">Permanently delete account and all data</p>
+                                </div>
+                                <button
+                                    class="flex-shrink-0 px-5 py-2.5 rounded-xl text-sm font-semibold bg-danger text-white hover:bg-red-600 transition">Delete
+                                    Account</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- /right -->
+            </div><!-- /two-col -->
+        </main>
+    </div>
+
+    <!-- MOBILE NAV -->
+    <nav
+        class="mobile-nav fixed bottom-0 inset-x-0 z-50 bg-[#0A0F2C] border-t border-white/5 px-2 py-2 justify-around items-center">
+        <a href="dashboard.html" class="flex flex-col items-center gap-0.5 text-gray-500"><svg class="w-5 h-5"
+                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg><span class="text-[10px]">Home</span></a>
+        <a href="investments.html" class="flex flex-col items-center gap-0.5 text-gray-500"><svg class="w-5 h-5"
+                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg><span class="text-[10px]">Invest</span></a>
+        <a href="transactions.html" class="flex flex-col items-center gap-0.5 text-gray-500"><svg class="w-5 h-5"
+                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg><span class="text-[10px]">Activity</span></a>
+        <a href="payments.html" class="flex flex-col items-center gap-0.5 text-gray-500"><svg class="w-5 h-5"
+                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+            </svg><span class="text-[10px]">Pay</span></a>
+        <a href="profile.html" class="flex flex-col items-center gap-0.5 text-gray-500"><svg class="w-5 h-5" fill="none"
+                stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg><span class="text-[10px]">Profile</span></a>
+    </nav>
+
+    <script src="assets/js/darkmode.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+        function scrollToSec(id) { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+        function setColor(dot, color) { document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected')); dot.classList.add('selected'); document.documentElement.style.setProperty('--electric-blue', color) }
+        function setSize(btn) { document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected')); btn.classList.add('selected') }
+        function selectRisk(btn) { const p = btn.parentElement; p.querySelectorAll('button').forEach(b => { b.className = 'p-4 rounded-xl bg-white/[0.03] border border-white/8 text-left hover:border-white/20 transition'; b.querySelector('p').className = 'text-white text-sm font-semibold mb-1'; b.querySelector('p').textContent = b.querySelector('p').textContent.replace(' \u2713', '') }); btn.className = 'p-4 rounded-xl bg-electric/[0.08] border border-electric/30 text-left'; btn.querySelector('p').className = 'text-electric text-sm font-semibold mb-1'; btn.querySelector('p').textContent += (' \u2713') }
+    </script>
+</body>
+
+</html>
